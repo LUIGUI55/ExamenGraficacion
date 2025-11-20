@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargar Imagen</title>
+    <link rel="stylesheet" href="{% static 'api/css/styles.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Cargar Imagen para Procesamiento</h1>
+        <form action="{% url 'upload_image' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="image">Selecciona una imagen:</label>
+                <input type="file" name="image" id="image" required>
+            </div>
+            <button type="submit">Cargar</button>
+        </form>
+        {% if original_image %}
+            <h2>Resultados</h2>
+            <h3>Imagen Original</h3>
+            <img src="{{ original_image.url }}" alt="Imagen Original">
+            <h3>Imagen de Resonancia</h3>
+            <img src="{{ resonance_image.url }}" alt="Imagen de Resonancia">
+            <h3>Superposición en Escala de Grises</h3>
+            <img src="{{ grayscale_overlay.url }}" alt="Superposición en Escala de Grises">
+        {% endif %}
+    </div>
+    <script src="{% static 'api/js/app.js' %}"></script>
+</body>
+</html>

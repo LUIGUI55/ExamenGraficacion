@@ -1,0 +1,49 @@
+environment:
+  name: django-mobilenet-render
+  python: "3.8"  # Especifica la versión de Python
+  build:
+    commands:
+      - pip install -r requirements.txt
+  web:
+    type: python
+    start_command: gunicorn mobilenet_project.wsgi:application
+    env:
+      DJANGO_SETTINGS_MODULE: "mobilenet_project.settings"
+      DEBUG: "false"
+      ALLOWED_HOSTS: "your_render_app_url"  # Reemplaza con la URL de tu aplicación en Render
+    routes:
+      - src: /
+        dest: mobilenet_project.wsgi:application
+  health_check:
+    path: /
+    interval: 10
+    timeout: 2
+    healthy_threshold: 2
+    unhealthy_threshold: 2
+services:
+  - type: web
+    name: django-mobilenet
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn mobilenet_project.wsgi:application
+    envVars:
+      - key: DEBUG
+        value: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_NAME
+        value: mobilenet_db
+      - key: DB_USER
+        value: postgres
+      - key: SECURE_SSL_REDIRECT
+        value: true
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: CSRF_COOKIE_SECURE
+        value: true
+
+  - type: postgresql
+    name: mobilenet-postgres
+    plan: free
+    ipAllowList: []
